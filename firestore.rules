@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isPatient() { return signedIn() && request.auth.token.patient == true && request.auth.token.patientId is string; }
+    function patientOwns(data) { return isPatient() && data.patientId == request.auth.token.patientId; }
+    function hasProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isSuperAdmin() {
+      return signedIn() && (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || (hasProfile() && profile().role == 'superadmin'));
+    }
+    function isOwner() { return hasProfile() && profile().role == 'owner' && profile().active == true; }
+    function isEmployee() { return hasProfile() && profile().role == 'employee' && profile().active == true; }
+    function sameClinic(data) {
+      return hasProfile() && data.ownerId != null && data.ownerId == profile().ownerId;
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if signedIn() && (
+        (isSuperAdmin() && request.resource.data.role == 'owner' && request.resource.data.ownerId == uid) ||
+        (isOwner() && request.resource.data.role == 'employee' && request.resource.data.ownerId == profile().ownerId)
+      );
+      allow update: if isSuperAdmin() || (isOwner() && resource.data.role == 'employee' && resource.data.ownerId == profile().ownerId && request.resource.data.ownerId == resource.data.ownerId);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if isSuperAdmin();
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if isSuperAdmin() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // Hospital path compatibility:
+    // The app's getClinicContext() uses the signed-in UID as ownerId for an Owner.
+    // Older user profiles may not contain ownerId, so the Owner's own UID must
+    // also be accepted when it matches the hospital document ID.
+    function ownsHospital(hospitalId) {
+      return hasProfile() && profile().active == true && (
+        (profile().role == 'owner' && (
+          request.auth.uid == hospitalId ||
+          profile().get('ownerId', '') == hospitalId ||
+          profile().get('hospitalId', '') == hospitalId
+        )) ||
+        (profile().role == 'employee' && (
+          profile().get('ownerId', '') == hospitalId ||
+          profile().get('hospitalId', '') == hospitalId
+        ))
+      );
+    }
+    function isHospitalOwner(hospitalId) {
+      return hasProfile() && profile().role == 'owner' && profile().active == true && (
+        request.auth.uid == hospitalId ||
+        profile().get('ownerId', '') == hospitalId ||
+        profile().get('hospitalId', '') == hospitalId
+      );
+    }
+    match /hospitals/{hospitalId} {
+      allow read: if isSuperAdmin() || ownsHospital(hospitalId);
+      allow create, update, delete: if isSuperAdmin();
+      match /patients/{patientId} {
+        allow read: if isSuperAdmin() || ownsHospital(hospitalId)
+          || (isPatient()
+              && request.auth.token.hospitalId == hospitalId
+              && request.auth.token.patientId == patientId);
+        allow create, update: if isSuperAdmin() || (
+          ownsHospital(hospitalId)
+          && request.resource.data.hospitalId == hospitalId
+          && request.resource.data.ownerId == profile().get('ownerId', request.auth.uid)
+          && request.resource.data.patientId == patientId
+        );
+        allow delete: if isSuperAdmin() || ownsHospital(hospitalId);
+      }
+      match /doctors/{doctorId} {
+        allow read: if isSuperAdmin() || ownsHospital(hospitalId);
+        allow create, update, delete: if isSuperAdmin() || isHospitalOwner(hospitalId);
+      }
+      match /appointments/{appointmentId} {
+        allow read: if isSuperAdmin() || ownsHospital(hospitalId)
+          || (isPatient() && resource.data.patientId == request.auth.token.patientId
+              && resource.data.hospitalId == request.auth.token.hospitalId);
+        allow create, update, delete: if isSuperAdmin() || ownsHospital(hospitalId);
+      }
+      match /slotBookings/{slotId} {
+        allow read, write: if isSuperAdmin() || ownsHospital(hospitalId);
+      }
+      match /inventory/{inventoryId} {
+        allow read, write: if isSuperAdmin() || ownsHospital(hospitalId);
+      }
+      // Employee master data: only this hospital's Owner can create/change it.
+      match /employees/{employeeId} {
+        allow read: if isSuperAdmin() || ownsHospital(hospitalId);
+        allow create, update, delete: if isSuperAdmin() || isHospitalOwner(hospitalId);
+      }
+      // Attendance stays inside the same hospital workspace.
+      match /employeeAttendance/{attendanceId} {
+        allow read, write: if isSuperAdmin() || ownsHospital(hospitalId);
+      }
+    }
+
+    match /patients/{patientDocId} {
+      allow get: if isPatient() && (patientDocId == request.auth.token.patientId || resource.data.patientId == request.auth.token.patientId);
+      allow list: if patientOwns(resource.data);
+    }
+    match /appointments/{documentId} {
+      allow get, list: if patientOwns(resource.data);
+    }
+    match /patientTreatments/{documentId} {
+      allow get, list: if patientOwns(resource.data);
+    }
+    match /bills/{documentId} {
+      allow get, list: if patientOwns(resource.data);
+    }
+
+    match /{collection}/{document} {
+      allow read, write: if isSuperAdmin() || ((isOwner() || isEmployee()) && sameClinic(resource.data));
+      allow create: if isSuperAdmin() || ((isOwner() || isEmployee()) && sameClinic(request.resource.data));
+    }
+  }
+}

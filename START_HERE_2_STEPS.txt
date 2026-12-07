@@ -1,0 +1,9 @@
+NISS MEDICAL DASHBOARD - IMPORTANT
+
+1) पहले current project folder की पूरी backup copy बनाएँ.
+2) इस ZIP को extract करें और extracted project files को working copy में apply करें.
+3) npm start चलाएँ.
+4) पहले Inventory add/update और Employee Create test करें.
+5) Firestore Rules deploy करने से पहले Firebase Console में current Rules का backup लें.
+
+यह update पुराने data को delete नहीं करता. clinicInventory/{ownerId} से migration केवल तभी होगी जब वह document मौजूद हो और current user उसे पढ़ सकता हो.

@@ -1,0 +1,6 @@
+NISS TECHNOLOGY MEDICAL DASHBOARD
+
+This ZIP is a complete React source folder. Extract it, open the extracted folder, run npm install, then npm start.
+
+Do not copy this inside another src or public folder. Keep the folder structure as supplied.
+See README.md and FIREBASE_SETUP.md before connecting real patient records.

@@ -1,0 +1,292 @@
+
+/* =========================================
+   ADMIN PORTAL HOME
+========================================= */
+
+.admin-home {
+  min-height: calc(100vh - 78px);
+  background: #f4f8f8;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   WELCOME SECTION
+========================================= */
+
+.portal-welcome {
+  width: 100%;
+  max-width: 900px;
+
+  background: #ffffff;
+
+  border: 1px solid #e3eeee;
+  border-radius: 24px;
+
+  padding: 45px;
+
+  text-align: center;
+
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.07);
+}
+
+
+/* SMALL LABEL */
+
+.portal-welcome-label {
+  display: inline-block;
+
+  color: #0b6b68;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  letter-spacing: 2px;
+
+  margin-bottom: 12px;
+}
+
+
+/* HEADING */
+
+.portal-welcome h1 {
+  margin: 0;
+
+  color: #183333;
+
+  font-size: 38px;
+  line-height: 1.2;
+
+  font-weight: 800;
+}
+
+
+/* DESCRIPTION */
+
+.portal-welcome > p {
+  margin: 14px auto 30px;
+
+  max-width: 600px;
+
+  color: #667777;
+
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   QUICK LINKS
+========================================= */
+
+.admin-quick-links {
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 15px;
+
+  margin-top: 25px;
+}
+
+
+.admin-quick-links a {
+  text-decoration: none;
+
+  background: #f7fbfb;
+
+  border: 1px solid #e1eeee;
+
+  border-radius: 15px;
+
+  padding: 20px 14px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  transition: 0.25s ease;
+}
+
+
+.admin-quick-links a:hover {
+  transform: translateY(-4px);
+
+  background: #edf7f6;
+
+  border-color: #b9dedd;
+
+  box-shadow: 0 8px 20px rgba(11, 107, 104, 0.08);
+}
+
+
+.admin-quick-links span {
+  font-size: 28px;
+
+  margin-bottom: 10px;
+}
+
+
+.admin-quick-links strong {
+  color: #183333;
+
+  font-size: 15px;
+
+  margin-bottom: 5px;
+}
+
+
+.admin-quick-links small {
+  color: #778888;
+
+  font-size: 11px;
+
+  line-height: 1.4;
+}
+
+
+/* =========================================
+   BOTTOM TEXT
+========================================= */
+
+.portal-bottom-text {
+  margin-top: 28px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 10px;
+
+  color: #7b8b8b;
+
+  font-size: 12px;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 800px) {
+
+  .admin-home {
+    padding: 30px 16px;
+  }
+
+  .portal-welcome {
+    padding: 35px 25px;
+  }
+
+  .portal-welcome h1 {
+    font-size: 32px;
+  }
+
+  .admin-quick-links {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 500px) {
+
+  .admin-home {
+    min-height: calc(100vh - 70px);
+
+    padding: 20px 12px;
+
+    align-items: flex-start;
+  }
+
+  .portal-welcome {
+    padding: 30px 16px;
+
+    border-radius: 18px;
+
+    margin-top: 10px;
+  }
+
+  .portal-welcome-label {
+    font-size: 10px;
+
+    letter-spacing: 1.5px;
+  }
+
+  .portal-welcome h1 {
+    font-size: 25px;
+
+    line-height: 1.25;
+  }
+
+  .portal-welcome > p {
+    font-size: 14px;
+
+    margin-top: 12px;
+    margin-bottom: 22px;
+  }
+
+  .admin-quick-links {
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+  }
+
+  .admin-quick-links a {
+    padding: 16px 8px;
+
+    border-radius: 12px;
+  }
+
+  .admin-quick-links span {
+    font-size: 24px;
+  }
+
+  .admin-quick-links strong {
+    font-size: 13px;
+  }
+
+  .admin-quick-links small {
+    font-size: 10px;
+  }
+
+  .portal-bottom-text {
+    flex-wrap: wrap;
+
+    font-size: 10px;
+
+    gap: 6px;
+
+    margin-top: 22px;
+  }
+}
+
+
+/* =========================================
+   VERY SMALL MOBILE
+========================================= */
+
+@media (max-width: 350px) {
+
+  .portal-welcome {
+    padding: 25px 12px;
+  }
+
+  .portal-welcome h1 {
+    font-size: 22px;
+  }
+
+  .admin-quick-links {
+    grid-template-columns: 1fr;
+  }
+}
+
