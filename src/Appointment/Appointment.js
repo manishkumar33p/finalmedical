@@ -3,9 +3,9 @@ import jsPDF from "jspdf";
 import {
   getClinicContext, getClinicRecords, getHospitalRecords,
   saveHospitalRecord, watchHospitalRecords,
-  updateHospitalRecord, removeHospitalRecord
+  updateHospitalRecord
 } from "../firestoreClinic";
-import { collection, doc, runTransaction } from "firebase/firestore";
+import { doc, runTransaction } from "firebase/firestore";
 import { db } from "../firebase";
 import "./Appointment.css";
 
@@ -259,7 +259,8 @@ function Appointment() {
     if (bookedSlots.includes(selectedSlot)) return alert("यह slot अभी book हो चुका है।");
     bookingLock.current = true; setBookingBusy(true);
     try {
-      const [patients, freshAppointments] = await Promise.all([getHospitalRecords("patients"), getHospitalRecords("appointments")]);
+      // const [patients, freshAppointments] = await Promise.all([getHospitalRecords("patients"), getHospitalRecords("appointments")]);
+      const patients = await getHospitalRecords("patients");
       const phone = patient.phone.replace(/\D/g,"");
       const existingPatient = patients.find(item => String(item.phone || item.mobile || "").replace(/\D/g,"") === phone);
       const allPatientNumbers = patients.map(item => {

@@ -1200,8 +1200,8 @@ import { getClinicContext } from "../firestoreClinic";
 import { doc, getDoc, onSnapshot, setDoc } from "firebase/firestore";
 import "./Inventory.css";
 
-const STORAGE_KEY = "clinic_inventory_items";
-const HISTORY_KEY = "clinic_inventory_history";
+// const STORAGE_KEY = "clinic_inventory_items";
+// const HISTORY_KEY = "clinic_inventory_history";
 
 const defaultItems = [
   {

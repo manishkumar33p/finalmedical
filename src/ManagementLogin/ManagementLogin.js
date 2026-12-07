@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { signInManagement } from "../auth";
-import { auth, db, isFirebaseConfigured } from "../firebase";
+// import { auth, db, isFirebaseConfigured } from "../firebase";
+import { auth, isFirebaseConfigured } from "../firebase";
 import "./ManagementLogin.css";
 
 const roleLabels = [

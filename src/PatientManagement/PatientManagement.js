@@ -603,16 +603,39 @@ export default function PatientManagement() {
       const targetHospitalId = String(profileData.hospitalId || ownerId || "").trim();
       if (!ownerId || !targetHospitalId) throw new Error("This account is not linked to a hospital.");
       let imported = 0;
+      // for (let i = 0; i < valid.length; i += 400) {
+      //   const batch = writeBatch(db);
+      //   valid.slice(i, i + 400).forEach(patient => {
+      //     const patientId = `PAT-${Date.now().toString().slice(-6)}-${imported + 1}`;
+      //     const ref = doc(db, "hospitals", targetHospitalId, PATIENTS_COLLECTION, patientId);
+      //     batch.set(ref, cleanFirestoreData({ ...emptyPatient, ...patient, ownerId, hospitalId: targetHospitalId, patientId, importedAt: new Date().toISOString() }));
+      //     imported++;
+      //   });
+      //   await batch.commit();
+      // }
+
       for (let i = 0; i < valid.length; i += 400) {
-        const batch = writeBatch(db);
-        valid.slice(i, i + 400).forEach(patient => {
-          const patientId = `PAT-${Date.now().toString().slice(-6)}-${imported + 1}`;
-          const ref = doc(db, "hospitals", targetHospitalId, PATIENTS_COLLECTION, patientId);
-          batch.set(ref, cleanFirestoreData({ ...emptyPatient, ...patient, ownerId, hospitalId: targetHospitalId, patientId, importedAt: new Date().toISOString() }));
-          imported++;
-        });
-        await batch.commit();
-      }
+  const batch = writeBatch(db);
+  const chunk = valid.slice(i, i + 400);
+
+  for (const patient of chunk) {
+    const patientId = `PAT-${Date.now().toString().slice(-6)}-${imported + 1}`;
+    const ref = doc(db, "hospitals", targetHospitalId, PATIENTS_COLLECTION, patientId);
+
+    batch.set(ref, cleanFirestoreData({
+      ...emptyPatient,
+      ...patient,
+      ownerId,
+      hospitalId: targetHospitalId,
+      patientId,
+      importedAt: new Date().toISOString()
+    }));
+
+    imported++;
+  }
+
+  await batch.commit();
+}
       alert(`${imported} patient/customer records imported successfully.`);
     } catch (error) { console.error(error); alert(error.message || "Unable to import patient/customer file."); }
     event.target.value = "";
